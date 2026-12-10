@@ -16,7 +16,7 @@
 
 ---
 
-> A [Model Context Protocol](https://modelcontextprotocol.io) server that exposes **Loom**, the three.ws community 3D-creation gallery, over stdio. Browse what others have forged, pull any creation with a ready-to-embed viewer URL, and contribute your own GLB to the public feed.
+> `@three-ws/loom-mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server that exposes **Loom**, the three.ws community 3D-creation gallery, over stdio. Browse what others have forged, pull any creation with a ready-to-embed viewer URL, and contribute your own GLB to the public feed.
 
 Loom closes the loop with the rest of the three.ws 3D suite: forge a model with [`@three-ws/avatar-agent`](https://www.npmjs.com/package/@three-ws/avatar-agent) or compose a world with [`@three-ws/scene-mcp`](https://www.npmjs.com/package/@three-ws/scene-mcp), then **publish it here** for the whole platform to see. Every read is live and public; submitting needs no key or account — it is gated server-side only by an IP rate limit.
 
@@ -139,7 +139,7 @@ for expected output.
 
 ## Requirements
 
-- **Node.js >= 20.**
+- **Node.js 22.20 or later on the 22 line, or 24.5 or later** (the `engines` field of `package.json`).
 - Network access to `https://three.ws` (or your own `THREE_WS_BASE`).
 
 ### Environment variables
@@ -150,6 +150,36 @@ for expected output.
 | `THREE_WS_TIMEOUT_MS` | no       | `20000`            |
 
 No API key, signer, or account is needed for any tool.
+
+## FAQ
+
+### How do I add Loom to Claude Code, Claude Desktop or Cursor?
+
+For Claude Code run `claude mcp add loom -- npx -y @three-ws/loom-mcp`. For Claude Desktop or Cursor add an `mcpServers` entry whose command is `npx` with args `["-y", "@three-ws/loom-mcp"]`, as shown in Quick start. The server speaks MCP over stdio and exposes three tools.
+
+### Do I need an API key or a three.ws account?
+
+No. All three tools call the public Loom endpoint on `https://three.ws` without a key, signer or account. The only server-side limit is an IP rate limit of roughly 20 submissions per hour on `submit_creation`. Reads have no key requirement.
+
+### What is the difference between loom-mcp and avatar-agent or scene-mcp?
+
+Loom is the gallery: it lists, fetches and publishes finished GLB creations. `@three-ws/avatar-agent` is the package for generating avatars and `@three-ws/scene-mcp` composes 3D worlds, so you typically forge a model with one of those and then publish it here with `submit_creation`.
+
+### Why does submit_creation say glbUrl must be on an allowed domain?
+
+The server only accepts https GLB URLs hosted on `three.ws`, `r2.dev`, `cloudflarestorage.com`, `replicate.delivery` or `githubusercontent.com` (and their subdomains), and this package checks the same list first so a bad URL fails with an `invalid_glb_url` error before any request. Upload the GLB to one of those hosts and submit the new URL.
+
+### Is what I submit private?
+
+No. `submit_creation` writes to a public, world-readable gallery, and the `author` field is free text, not a verified identity. Only submit models you are happy to share with everyone.
+
+### How do I get the next page of the gallery?
+
+Call `get_loom_feed` again with `before` set to the `nextBefore` value from the previous response. Results are newest first, `limit` accepts 1 to 120 (default 60), and a null `nextBefore` (`has_more: false`) means you reached the end.
+
+### Can I point it at my own deployment?
+
+Yes. Set `THREE_WS_BASE` to the base URL of a three.ws API that serves `/api/loom`, and optionally `THREE_WS_TIMEOUT_MS` to change the 20 second per-request timeout.
 
 ## Links
 
@@ -167,42 +197,3 @@ No API key, signer, or account is needed for any tool.
     <a href="https://three.ws">Website</a> · <a href="https://three.ws/changelog">Changelog</a> · <a href="https://github.com/nirholas/three.ws">GitHub</a>
   </sub>
 </p>
-
-<!-- three.ws:growth -->
-## Support the project
-
-If loom-mcp saves you time, **[star it on GitHub](https://github.com/nirholas/loom-mcp)**. Stars are how other developers and AI agents find the repositories worth trusting, and they cost you one click.
-
-Know someone who would use it? [Post on X](https://twitter.com/intent/tweet?text=loom-mcp%3A%20Loom%3A%20the%20three.ws%20community%203D-creation%20gallery%20from%20any%20AI%20agent&url=https%3A%2F%2Fgithub.com%2Fnirholas%2Floom-mcp) · [Share on Bluesky](https://bsky.app/intent/compose?text=loom-mcp%3A%20Loom%3A%20the%20three.ws%20community%203D-creation%20gallery%20from%20any%20AI%20agent%20https%3A%2F%2Fgithub.com%2Fnirholas%2Floom-mcp) · [Share on LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fgithub.com%2Fnirholas%2Floom-mcp) · [Submit to Hacker News](https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fgithub.com%2Fnirholas%2Floom-mcp&t=loom-mcp%3A%20Loom%3A%20the%20three.ws%20community%203D-creation%20gallery%20from%20any%20AI%20agent) · [Share on Reddit](https://www.reddit.com/submit?url=https%3A%2F%2Fgithub.com%2Fnirholas%2Floom-mcp&title=loom-mcp%3A%20Loom%3A%20the%20three.ws%20community%203D-creation%20gallery%20from%20any%20AI%20agent)
-
-## Built for AI agents too
-
-Coding agents and LLM tooling can read this repo directly: [AGENTS.md](./AGENTS.md), [llms.txt](./llms.txt), [llms-full.txt](./llms-full.txt). Point an agent at `https://github.com/nirholas/loom-mcp` and it has the context it needs.
-
-## More from the same author
-
-- [All repositories by nirholas](https://github.com/nirholas/nirholas#readme): the full catalog, grouped by topic
-- [three.ws](https://three.ws): the platform for 3D AI agents with Solana wallets, a skill marketplace and x402 payments
-- Questions or ideas: [open an issue](https://github.com/nirholas/loom-mcp/issues) or [start a discussion](https://github.com/nirholas/loom-mcp/discussions)
-
-## Contributors
-
-[![Contributors](https://contrib.rocks/image?repo=nirholas/loom-mcp)](https://github.com/nirholas/loom-mcp/graphs/contributors)
-
-## Star history
-
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/loom-mcp&type=Date)](https://www.star-history.com/#nirholas/loom-mcp&Date)
-
-<!-- /three.ws:growth -->
-
-<!-- three.ws:ecosystem -->
-## Part of three.ws
-
-[three.ws](https://three.ws) is a platform for 3D AI agents with Solana wallets: avatars, a skill marketplace, x402 payments and more than seventy MCP servers. `@three-ws/loom-mcp` is one package from it.
-
-- Documentation site: https://nirholas.github.io/loom-mcp/
-- npm: https://www.npmjs.com/package/@three-ws/loom-mcp
-- Canonical source: https://github.com/nirholas/three.ws (this repository is a generated mirror of `packages/loom-mcp`)
-- Agent-readable summary: [llms.txt](./llms.txt) and [AGENTS.md](./AGENTS.md)
-- Issues and ideas: https://github.com/nirholas/loom-mcp/issues
-<!-- /three.ws:ecosystem -->
